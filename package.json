@@ -27,7 +27,7 @@
     "@modelcontextprotocol/sdk": "^1"
   },
   "scripts": {
-    "test": "node test/mcp-raw.mjs && node test/sdk-client.mjs"
+    "test": "node test/mcp-raw.mjs && node test/sdk-client.mjs && node test/tools-local.mjs"
   },
   "repository": "github:sankhya-ai/med-lab-tools"
 }
