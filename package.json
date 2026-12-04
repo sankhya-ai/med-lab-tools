@@ -1,0 +1,31 @@
+{
+  "name": "med-lab-mcp",
+  "version": "0.1.0",
+  "description": "Medical research lab tools (MedGemma 2, CellGemma, TxGemma, OpenFold3, Boltz-2, Evo 2) as a harness-neutral MCP server. Research use only.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "med-lab-mcp": "server/med-lab-mcp.mjs"
+  },
+  "exports": {
+    "./tools": "./src/tools.mjs",
+    "./registry": "./src/registry.mjs"
+  },
+  "files": [
+    "server",
+    "skills",
+    ".claude-plugin",
+    ".mcp.json",
+    "src",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1"
+  },
+  "scripts": {
+    "test:sdk": "node test/sdk-client.mjs"
+  }
+}

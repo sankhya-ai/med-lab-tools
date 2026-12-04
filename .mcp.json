@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "med-lab": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/server/med-lab-mcp.mjs"],
+      "env": { "MEDLAB_URL": "${MEDLAB_URL:-http://localhost:8787}", "MEDLAB_API_KEY": "${MEDLAB_API_KEY}" }
+    }
+  }
+}
