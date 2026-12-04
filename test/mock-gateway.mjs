@@ -14,7 +14,9 @@ export function mockGateway(key = "test-key") {
         runs.unshift(run); send(200, run);
       }); return;
     }
-    if (url.pathname === "/v1/runs") return send(200, runs.slice(0, Number(url.searchParams.get("limit") ?? 20)));
+    // Like the real gateway: the list is summaries, a single run comes back whole.
+    if (url.pathname === "/v1/runs") return send(200, runs.slice(0, Number(url.searchParams.get("limit") ?? 20))
+      .map((r) => ({ id: r.id, model: r.model, mock: r.result.mock, input_keys: Object.keys(r.input) })));
     if ((m = url.pathname.match(/^\/v1\/runs\/(.+)$/))) { const r = runs.find((x) => x.id === m[1]); return r ? send(200, r) : send(404, { error: "not found" }); }
     send(404, { error: "not found" });
   });

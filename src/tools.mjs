@@ -50,7 +50,7 @@ export const TOOLS = [
     inputSchema: obj({ query: S("What you need to do") }, ["query"]),
     async execute(a) { const hits = search(a.query); return JSON.stringify(hits.length ? hits : REGISTRY, null, 2); } },
   { name: "lab_runs", readOnly: true,
-    description: "Read the audit ledger: list recent runs, or fetch one by id. Use it to cite what was run.",
+    description: "Read the audit ledger. With no id: a summary line per recent run (id, model, whether it was mock). With an id: that run in full, including its output. Use it to cite what was run.",
     inputSchema: obj({ id: S("Run id; omit to list recent") }),
     async execute(a) { return JSON.stringify(await gw(a.id ? `/v1/runs/${encodeURIComponent(a.id)}` : "/v1/runs?limit=20"), null, 2); } },
   ...MODELS.map((m) => ({ name: m.id, readOnly: false, description: `${m.description} ${NOTICE}`, inputSchema: m.schema,
