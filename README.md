@@ -1,13 +1,23 @@
-# med-lab-tools (MCP server)
+# med-lab-tools
 
-Medical research lab tools as a harness-neutral [MCP](https://modelcontextprotocol.io) server (stdio). Research use only. Not for clinical decisions.
+Medical research lab tools as a harness-neutral [MCP](https://modelcontextprotocol.io) server (stdio), with a Claude Code plugin. Works in Claude Code, Codex and any MCP client. Research use only. Not for clinical decisions.
 
-Tools: `lab_search`, `lab_runs`, `medgemma`, `txgemma`, `cellgemma`, `openfold3`, `boltz2`, `evo2`. Prompt: `lab_plan` (planning guidance). The server is a thin client for the med-lab gateway, so start that first (`npm run gateway` in the repo root) and set:
+Tools: `lab_search`, `lab_runs`, `medgemma`, `txgemma`, `cellgemma`, `openfold3`, `boltz2`, `evo2`. Prompt: `lab_plan` (planning guidance). Skills: `plan-and-verify`, `med-research`.
+
+## What you need
+
+The server does not run models. It calls a med-lab gateway over HTTP, which hosts the models (see [sankhya-ai/med-lab](https://github.com/sankhya-ai/med-lab); its gateway has mock backends for testing). The gateway contract: `POST /v1/models/:id/run`, `GET /v1/runs`, `GET /v1/runs/:id`, bearer-key auth.
 
 - `MEDLAB_API_KEY` (required)
 - `MEDLAB_URL` (default `http://localhost:8787`)
 
-No dependencies. Needs Node 20+. In the commands below, `<repo>` is your checkout of this repository.
+Mock results are labeled MOCK and are never findings. No dependencies; Node 20+.
+
+```
+git clone https://github.com/sankhya-ai/med-lab-tools && cd med-lab-tools
+```
+
+Below, `<path>` is that checkout.
 
 ## Claude Code
 
@@ -15,19 +25,19 @@ Plugin (tools plus the two lab skills):
 
 ```
 export MEDLAB_API_KEY=...        # and MEDLAB_URL if the gateway is not local
-claude --plugin-dir <repo>/med-lab-tools
+claude --plugin-dir <path>
 ```
 
 Or only the MCP server, for all your projects:
 
 ```
-claude mcp add med-lab --scope user -e MEDLAB_API_KEY=... -e MEDLAB_URL=http://localhost:8787 -- node <repo>/med-lab-tools/server/med-lab-mcp.mjs
+claude mcp add med-lab --scope user -e MEDLAB_API_KEY=... -e MEDLAB_URL=http://localhost:8787 -- node <path>/server/med-lab-mcp.mjs
 ```
 
 ## Codex
 
 ```
-codex mcp add med-lab --env MEDLAB_API_KEY=... --env MEDLAB_URL=http://localhost:8787 -- node <repo>/med-lab-tools/server/med-lab-mcp.mjs
+codex mcp add med-lab --env MEDLAB_API_KEY=... --env MEDLAB_URL=http://localhost:8787 -- node <path>/server/med-lab-mcp.mjs
 ```
 
 Or in `~/.codex/config.toml`:
@@ -35,7 +45,7 @@ Or in `~/.codex/config.toml`:
 ```toml
 [mcp_servers.med-lab]
 command = "node"
-args = ["<repo>/med-lab-tools/server/med-lab-mcp.mjs"]
+args = ["<path>/server/med-lab-mcp.mjs"]
 
 [mcp_servers.med-lab.env]
 MEDLAB_API_KEY = "..."
@@ -47,19 +57,18 @@ MEDLAB_URL = "http://localhost:8787"
 ```json
 { "mcpServers": { "med-lab": {
   "command": "node",
-  "args": ["<repo>/med-lab-tools/server/med-lab-mcp.mjs"],
+  "args": ["<path>/server/med-lab-mcp.mjs"],
   "env": { "MEDLAB_API_KEY": "...", "MEDLAB_URL": "http://localhost:8787" }
 } } }
 ```
 
-## dsh (the med-lab app)
+## Use from code
 
-`dsh/lab-tools-plugin.ts` imports the same tool definitions (`src/tools.mjs`), so the app and MCP clients share one implementation. `npm start` loads it.
+`import { TOOLS } from "med-lab-tools/tools"` gives plain JSON Schema definitions with an `execute(args)` each, for harnesses that take native tools instead of MCP (the med-lab app does this). `med-lab-tools/plan-guidance.md` is the planning text.
 
 ## Tests
 
-- `npm test` (repo root): raw stdio JSON-RPC test, no dependencies.
-- `npm install && npm run test:sdk` (this folder): official MCP SDK client.
+`npm install && npm test`. It runs a raw stdio JSON-RPC test and the official MCP SDK client against a built-in mock gateway.
 
 ## Skills
 

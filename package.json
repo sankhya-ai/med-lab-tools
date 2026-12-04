@@ -1,5 +1,5 @@
 {
-  "name": "med-lab-mcp",
+  "name": "med-lab-tools",
   "version": "0.1.0",
   "description": "Medical research lab tools (MedGemma 2, CellGemma, TxGemma, OpenFold3, Boltz-2, Evo 2) as a harness-neutral MCP server. Research use only.",
   "type": "module",
@@ -9,7 +9,8 @@
   },
   "exports": {
     "./tools": "./src/tools.mjs",
-    "./registry": "./src/registry.mjs"
+    "./registry": "./src/registry.mjs",
+    "./plan-guidance.md": "./src/plan-guidance.md"
   },
   "files": [
     "server",
@@ -26,6 +27,7 @@
     "@modelcontextprotocol/sdk": "^1"
   },
   "scripts": {
-    "test:sdk": "node test/sdk-client.mjs"
-  }
+    "test": "node test/mcp-raw.mjs && node test/sdk-client.mjs"
+  },
+  "repository": "github:sankhya-ai/med-lab-tools"
 }

@@ -1,0 +1,26 @@
+// Raw stdio JSON-RPC test of the med-lab MCP server against the mock gateway. No dependencies.
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { createInterface } from "node:readline";
+import { mockGateway } from "./mock-gateway.mjs";
+const gw = mockGateway(); const url = await gw.start();
+const child = spawn("node", [new URL("../server/med-lab-mcp.mjs", import.meta.url).pathname], { env: { ...process.env, MEDLAB_URL: url, MEDLAB_API_KEY: "test-key" }, stdio: ["pipe", "pipe", "inherit"] });
+const pending = new Map(); let n = 0;
+createInterface({ input: child.stdout }).on("line", (l) => { const m = JSON.parse(l); pending.get(m.id)?.(m); });
+const rpc = (method, params) => new Promise((res) => { const id = ++n; pending.set(id, res); child.stdin.write(JSON.stringify({ jsonrpc: "2.0", id, method, params }) + "\n"); });
+const init = await rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "0" } });
+assert.equal(init.result.serverInfo.name, "med-lab");
+child.stdin.write(JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }) + "\n");
+const tools = (await rpc("tools/list")).result.tools.map((t) => t.name);
+assert.deepEqual(tools.sort(), ["boltz2", "cellgemma", "evo2", "lab_runs", "lab_search", "medgemma", "openfold3", "txgemma"]);
+const s = await rpc("tools/call", { name: "lab_search", arguments: { query: "binding affinity ligand" } });
+assert.match(s.result.content[0].text, /boltz2/);
+const r = await rpc("tools/call", { name: "evo2", arguments: { sequence: "ACGT" } });
+assert.match(r.result.content[0].text, /MOCK/); assert.ok(!r.result.isError);
+const runs = await rpc("tools/call", { name: "lab_runs", arguments: {} });
+assert.match(runs.result.content[0].text, /evo2/);
+assert.equal((await rpc("tools/call", { name: "evo2", arguments: {} })).result.isError, true);
+assert.ok((await rpc("tools/call", { name: "nope", arguments: {} })).error);
+assert.match((await rpc("prompts/get", { name: "lab_plan" })).result.messages[0].content.text, /Research use only/);
+console.log("ok: mcp raw stdio (initialize, 8 tools, search, model call, ledger, errors, prompt)");
+child.kill(); gw.stop();
