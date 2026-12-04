@@ -75,3 +75,6 @@ MEDLAB_URL = "http://localhost:8787"
 ## Skills
 
 `skills/` holds `plan-and-verify` and `med-research`. Claude Code loads them with the plugin. Other harnesses: copy them to the harness's skills folder if it supports `SKILL.md`.
+
+## Credits
+MIT, Copyright (c) 2026 Sankhya AI. The lab models are published by Google (MedGemma 2, CellGemma, TxGemma), the OpenFold Consortium, MIT (Boltz-2) and Arc Institute (Evo 2); this package only calls them through a gateway you host. Companion repo: [med-lab](https://github.com/sankhya-ai/med-lab), which runs these tools on [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (MIT).
