@@ -14,11 +14,28 @@ async function gw(path, init = {}) {
   return r.json();
 }
 
+// Media type comes from the file's own bytes, never from its name: an agent can be asked to
+// attach "the scan at /path", and a wrong or misleading extension must not turn an arbitrary
+// local file into an outbound image. The gateway checks the signature again on arrival.
+const SIGNATURES = [
+  ["image/png", [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]],
+  ["image/jpeg", [0xff, 0xd8, 0xff]],
+];
+
+function sniff(buf) {
+  for (const [mime, magic] of SIGNATURES)
+    if (buf.length >= magic.length && magic.every((b, i) => buf[i] === b)) return mime;
+  if (buf.length >= 12 && buf.subarray(0, 4).toString("latin1") === "RIFF" && buf.subarray(8, 12).toString("latin1") === "WEBP")
+    return "image/webp";
+  return null;
+}
+
 async function toImage(src) {
   if (/^(https?:|data:)/.test(src)) return src;
-  const ext = src.split(".").pop()?.toLowerCase();
-  const mime = ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg";
-  return `data:${mime};base64,${(await readFile(src)).toString("base64")}`;
+  const bytes = await readFile(src);
+  const mime = sniff(bytes);
+  if (!mime) throw new Error(`${src} is not a PNG, JPEG or WebP image (checked its bytes, not its name)`);
+  return `data:${mime};base64,${bytes.toString("base64")}`;
 }
 
 const obj = (properties, required = []) => ({ type: "object", properties, required, additionalProperties: false });
@@ -56,8 +73,10 @@ export const TOOLS = [
   ...MODELS.map((m) => ({ name: m.id, readOnly: false, description: `${m.description} ${NOTICE}`, inputSchema: m.schema,
     async execute(a) {
       const out = await gw(`/v1/models/${m.id}/run`, { method: "POST", body: JSON.stringify(await m.build(a)) });
+      // Say what arrived rather than throwing a TypeError on `.output` of undefined.
+      if (!out?.result) throw new Error(`med-lab gateway returned no result for ${m.id}: ${JSON.stringify(out).slice(0, 200)}`);
       const o = out.result.output;
-      const tag = out.result?.mock ? " (MOCK, no real model ran)" : "";
+      const tag = out.result.mock ? " (MOCK, no real model ran)" : "";
       return `run ${out.id}${tag}\n${typeof o === "string" ? o : JSON.stringify(o, null, 2)}\n${NOTICE}`;
     } })),
 ];

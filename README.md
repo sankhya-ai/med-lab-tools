@@ -13,6 +13,8 @@ The server does not run models. It calls a med-lab gateway over HTTP, which host
 
 Mock results are labeled MOCK and are never findings. No dependencies; Node 20+.
 
+Local image paths given to `medgemma` are read, sniffed for a PNG, JPEG or WebP signature and sent as a `data:` URI. A file whose bytes are not an image is refused, whatever it is called; the gateway checks the signature again on arrival.
+
 ```
 git clone https://github.com/sankhya-ai/med-lab-tools && cd med-lab-tools
 ```
